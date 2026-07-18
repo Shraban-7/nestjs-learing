@@ -7,12 +7,20 @@ import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
 import { PostsModule } from './posts/posts.module';
 import appConfig from './config/app.config';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({
-      isGlobal:true,
-      load:[appConfig]
-  }),FirstModule, UserModule, PostsModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [appConfig],
+    }),
+    PrismaModule,
+    FirstModule,
+    UserModule,
+    PostsModule,
+    PrismaModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

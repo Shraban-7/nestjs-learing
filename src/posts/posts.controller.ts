@@ -1,20 +1,23 @@
 import {
   Body,
   Controller,
-  Get,
-  Param,
-  Post,
-  Query,
-  Patch,
   Delete,
-  ParseIntPipe,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
 } from '@nestjs/common';
+
 import { PostsService } from './posts.service';
-import type { Post as PostInterface } from './interfaces/posts.interface';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+
+import type { ApiResponse } from 'src/common/interfaces/api-response.interface';
+import type { Posts as PostType } from 'src/generated/prisma/client';
 
 @Controller('posts')
 export class PostsController {
@@ -22,8 +25,10 @@ export class PostsController {
 
   @Get()
   @HttpCode(HttpStatus.OK)
-  allPost(@Query('search') search?: string): ApiResponse<PostInterface[]> {
-    const posts = this.postService.findAll();
+  async allPost(
+    @Query('search') search?: string,
+  ): Promise<ApiResponse<PostType[]>> {
+    const posts = await this.postService.findAll();
 
     const filteredPosts = search
       ? posts.filter((post) =>
@@ -39,8 +44,10 @@ export class PostsController {
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
-  getPost(@Param('id', ParseIntPipe) id: number): ApiResponse<PostInterface> {
-    const post = this.postService.findById(id);
+  async getPost(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ApiResponse<PostType>> {
+    const post = await this.postService.findById(id);
 
     return {
       message: 'Post loaded successfully',
@@ -50,8 +57,10 @@ export class PostsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  createPost(@Body() postData: CreatePostDto): ApiResponse<PostInterface> {
-    const post = this.postService.create(postData);
+  async createPost(
+    @Body() postData: CreatePostDto,
+  ): Promise<ApiResponse<PostType>> {
+    const post = await this.postService.create(postData);
 
     return {
       message: 'Post created successfully',
@@ -59,14 +68,13 @@ export class PostsController {
     };
   }
 
-
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
-  updatePost(
+  async updatePost(
     @Param('id', ParseIntPipe) id: number,
     @Body() postData: UpdatePostDto,
-  ): ApiResponse<PostInterface> {
-    const post = this.postService.update(id, postData);
+  ): Promise<ApiResponse<PostType>> {
+    const post = await this.postService.update(id, postData);
 
     return {
       message: 'Post updated successfully',
@@ -74,11 +82,12 @@ export class PostsController {
     };
   }
 
-
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  deletePost(@Param('id', ParseIntPipe) id: number): ApiResponse<PostInterface> {
-    const post = this.postService.destroy(id);
+  async deletePost(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ApiResponse> {
+    await this.postService.destroy(id);
 
     return {
       message: 'Post deleted successfully',
