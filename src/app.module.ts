@@ -5,13 +5,14 @@ import { AppService } from './app.service';
 import { FirstModule } from './first/first.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
+import { PostsModule } from './posts/posts.module';
 import appConfig from './config/app.config';
 
 @Module({
   imports: [ConfigModule.forRoot({
       isGlobal:true,
       load:[appConfig]
-  }),FirstModule, UserModule],
+  }),FirstModule, UserModule, PostsModule],
   controllers: [AppController],
   providers: [AppService],
 })
