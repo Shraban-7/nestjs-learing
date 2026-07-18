@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Post } from './interfaces/posts.interface';
+import { UpdatePostDto } from './dto/update-post.dto';
+import { CreatePostDto } from './dto/create-post.dto';
 
 @Injectable()
 export class PostsService {
@@ -48,13 +50,13 @@ export class PostsService {
     return post;
   }
 
-  create(postData: Omit<Post, 'id' | 'createdAt' | 'updatedAt'>): Post {
+  create(data: CreatePostDto): Post {
     const newPost: Post = {
       id:
         this.posts.length > 0
           ? Math.max(...this.posts.map((post) => post.id)) + 1
           : 1,
-      ...postData,
+      ...data,
       createdAt: new Date(),
     };
 
@@ -63,7 +65,7 @@ export class PostsService {
     return newPost;
   }
 
-  update(id:number,data:Partial<Omit<Post,'id'|'createdAt'>>):Post{
+  update(id:number,data:UpdatePostDto):Post{
     const post = this.findById(id);
 
     Object.assign(post,{

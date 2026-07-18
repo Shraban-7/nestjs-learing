@@ -3,52 +3,85 @@ import {
   Controller,
   Get,
   Param,
-  Post as HttpPost,
+  Post,
   Query,
   Patch,
   Delete,
+  ParseIntPipe,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { PostsService } from './posts.service';
-import type { Post } from './interfaces/posts.interface';
+import type { Post as PostInterface } from './interfaces/posts.interface';
+import { CreatePostDto } from './dto/create-post.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
 
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postService: PostsService) {}
 
   @Get()
-  allPost(@Query('search') search?: string): Post[] {
+  @HttpCode(HttpStatus.OK)
+  allPost(@Query('search') search?: string): ApiResponse<PostInterface[]> {
     const posts = this.postService.findAll();
 
-    if (search) {
-      return posts.filter((post) => {
-        return post.title.toLowerCase().includes(search.toLowerCase());
-      });
-    }
-    return posts;
+    const filteredPosts = search
+      ? posts.filter((post) =>
+          post.title.toLowerCase().includes(search.toLowerCase()),
+        )
+      : posts;
+
+    return {
+      message: 'Posts loaded successfully',
+      data: filteredPosts,
+    };
   }
 
-  @Get('/:id')
-  getPost(@Param('id') id: string): Post {
-    return this.postService.findById(Number(id));
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  getPost(@Param('id', ParseIntPipe) id: number): ApiResponse<PostInterface> {
+    const post = this.postService.findById(id);
+
+    return {
+      message: 'Post loaded successfully',
+      data: post,
+    };
   }
 
-  @HttpPost()
-  createPost(
-    @Body() postData: Omit<Post, 'id' | 'createdAt' | 'updatedAt'>,
-  ): Post {
-    return this.postService.create(postData);
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  createPost(@Body() postData: CreatePostDto): ApiResponse<PostInterface> {
+    const post = this.postService.create(postData);
+
+    return {
+      message: 'Post created successfully',
+      data: post,
+    };
   }
 
-  @Patch('/:id')
-  update(
-    @Param('id') id: string,
-    @Body() postData: Partial<Omit<Post, 'id' | 'createdAt'>>,
-  ): Post {
-    return this.postService.update(Number(id), postData);
+
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  updatePost(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() postData: UpdatePostDto,
+  ): ApiResponse<PostInterface> {
+    const post = this.postService.update(id, postData);
+
+    return {
+      message: 'Post updated successfully',
+      data: post,
+    };
   }
 
-  @Delete('/:id')
-  destroy(@Param('id') id:string) {
-    return this.postService.destroy(Number(id));
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  deletePost(@Param('id', ParseIntPipe) id: number): ApiResponse<PostInterface> {
+    const post = this.postService.destroy(id);
+
+    return {
+      message: 'Post deleted successfully',
+    };
   }
 }
