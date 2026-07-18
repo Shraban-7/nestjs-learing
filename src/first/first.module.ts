@@ -6,7 +6,6 @@ import { FirstService } from './first.service';
 @Module({
   controllers: [FirstController],
   providers: [FirstService],
-  imports:[],
-  exports:[]
+  exports:[FirstService]
 })
 export class FirstModule {}

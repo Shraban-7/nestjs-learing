@@ -14,6 +14,6 @@ export class FirstController {
 
     @Get('/profile/:username')
     getUsername(@Param('username') username:string):string{
-        return this.firstService.getUsername(username)
+        return this.firstService.greeting(username);
     }
 }

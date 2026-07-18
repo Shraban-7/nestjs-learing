@@ -8,7 +8,7 @@ export class FirstService {
         return "hello first from nest js"
     }
 
-    getUsername(username:string):string{
-        return `Authorized user is ${username}!`
+    greeting(name:string):string{
+        return `Welcome back ${name}!`
     }
 }

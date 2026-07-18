@@ -1,8 +1,14 @@
+/* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AppService {
+
+  constructor(private configService:ConfigService){}
+
   getHello(): string {
-    return 'Hello World!';
+    const appName = this.configService.get<string>('APP_NAME')
+    return `Hello from ${appName}`;
   }
 }
