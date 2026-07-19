@@ -8,5 +8,6 @@ import { FirstModule } from 'src/first/first.module';
   imports:[FirstModule],
   controllers: [UserController],
   providers: [UserService],
+  exports:[UserService]
 })
 export class UserModule {}
